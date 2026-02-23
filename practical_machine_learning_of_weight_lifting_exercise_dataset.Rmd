@@ -1,0 +1,232 @@
+---
+title: "Practical machine learning of weight lifting exercise dataset"
+author: "Naddao Thongsak"
+date: "February 19, 2026"
+output: rmarkdown::html_document
+header-includes: \usepackage{float}
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{=html}
+<style text="text/css">
+p.caption {
+  font-size: 0.5em;
+}
+</style>
+```
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, fig.pos="H")
+```
+
+## Introduction
+
+This study is a course project which is a part of the [Practical Machine
+Learning course by Johns Hopkins University via
+Cousera](https://www.coursera.org/learn/practical-machine-learning/).
+The project aim for student to understanding basic of machine learning
+and be able to applied model which is appropriate to specify data. In
+this study we use Weight Lifting Exercise Dataset. Then, we will use
+machine learning algorithm to learn from data and make a decision how
+well each participant perform barbell lifts whether they perform it
+correctly/incorrectly
+
+## 1. Dataset
+
+In this project, we use Weight Lifting Exercise datasets. Data is
+collected from accelerometers on the belts, forearm, arm and dumbell of
+6 participants. They were asked to perform barbell lifts correctly and
+incorrectly in 5 different ways.
+
+## 2. Exploratory data analyses.
+
+In this section, we try to understanding Weight Lifting Exercise
+dataset, specify data type for each variables. Load neccessary libraries
+
+```{r echo=TRUE, results='hide'}
+library(caret)
+library(dplyr)
+```
+
+Load dataset
+
+```{r, cache = TRUE }
+data <- read.csv("https://d396qusza40orc.cloudfront.net/predmachlearn/pml-training.csv")
+
+# check row/column amount from data
+dim(data)
+```
+
+From function dim(data), we can see that our data has 19,622 rows and
+160 columns
+
+```{r, cache = TRUE }
+# call head to preview first 6 rows of data
+head(data)
+```
+
+```{r, cache = TRUE }
+# call summary function to overview data in each column
+summary(data)
+```
+
+From function summary(data), we can see that some columns in our data
+contain mostly NA's value. For example, column max_roll_belt,
+max_pitch_belt, min_roll_belt, etc. After trying to understand data, it
+seem likes these columns are values that was calculate to use if we want
+learn data as time window. Data of these columns will be available when
+column "new_window" is set to "yes". In these study these columns which
+mostly contains with NAs will be removed since there is small amount of
+rows that data will be available to use in learning process.
+
+For columns that data is complete and it look good to use for training
+model, those are the data that are collected from sensor at belt, arm,
+dumbbell, forearm of participants. From the sensor at these positions
+value that are collect and important for our model training are:-
+
+-   raw, pitch, yaw which are collected at belt, arm, dumbbell, forearm
+    of participants
+-   gyro with value x, y, z which are collected at belt, arm, dumbbell,
+    forearm of participants \* accelerometer with value of x, y, z which
+    are collected at belt, arm, dumbbell, forearm of participants
+-   magnet value of x, y, z which are collected at belt, arm, dumbbell,
+    forearm of participants
+-   total_accel which are collected at belt, arm, dumbbell, forearm of
+    participants
+
+## 3. Cleaning the data
+
+From the information described above, we will removed columns that
+contain NA value
+
+```{r, cache = TRUE }
+# remove columns that contain NA's value
+data_remove_na_columns <- data[, apply(data, 2, function(x) !any(is.na(x)))]
+```
+
+From discussion above, as we planning not to use time window in our
+training model, some columns related to use for time window and time
+will be removed such as "num_window", "new_window",
+"raw_timestamp_part1", "raw_timestamp_part2", cvd_timestamp, etc.
+
+```{r, cache = TRUE }
+# remove specify columns
+prepared_data <- subset(data_remove_na_columns, select=-c( user_name, raw_timestamp_part_1, raw_timestamp_part_2, cvtd_timestamp, num_window, new_window, X))
+```
+
+Change columns class as factor data type
+
+```{r, cache = TRUE }
+# change columns classe data type as factor
+prepared_data <- prepared_data %>% mutate(classe=as.factor(classe))
+```
+
+## 4. Preprocessing data.
+
+In preprocessing data, we partition data into 2 groups:-
+
+-   training(for training model).
+-   validation set(for validate model).
+
+```{r, cache = TRUE }
+# partition data into training(60%)/validation set(40%)
+train_idx <- createDataPartition(y=prepared_data$classe, p=0.6, list=FALSE)
+
+data_train <- prepared_data[train_idx,]
+data_validation <- prepared_data[-train_idx,]
+```
+
+Next, we standardizing data in each column using preProcess function.
+
+```{r, cache = TRUE }
+# scale and normalize filtered data
+pre_obj_normalized <- preProcess(data_train, method=c("center", "scale"))
+normalized_train_data <- predict(pre_obj_normalized, data_train)
+```
+
+## 5. Data slicing on training data using createFolds function to slice data into 10 folds cross validation.
+
+```{r, cache = TRUE }
+# 10 folds cross-validation
+folds_indices <- createFolds(y=normalized_train_data$classe, k=10, list=TRUE, returnTrain=TRUE)
+
+```
+
+## 6. Training model with train function with modifying parameter "trControl" to specify using dataset with 10 folds cross validation and method for training model using random forest algorithm.
+
+For function and parameter used in training model are in the codes that
+are comment below. In stead of using a lot of computation time and
+memory each time we want to re-render html report. Our model which is
+trained are collected in file("modFit_rf.rds"). Each time we want to
+load our training model we can load the model by function
+readRDS("modFit_rf.rds")
+
+```{r, cache=TRUE }
+
+# Define training control
+#train_control <- trainControl(
+#  method = "cv",          # Cross-validation
+#  index = folds_indices,  # Use the predefined folds
+#  savePredictions = FALSE  # Optional: saves #predictions for each fold
+#)
+
+#modFit_rf <- train(classe~., method="rf", data=normalized_train_data,  verbose=F, trControl = train_control, na.action = na.omit)  
+
+#saveRDS(modFit_rf, "modFit_rf.rds")
+
+modFit_rf <- readRDS("modFit_rf.rds")
+
+```
+
+## 7. Use training model to predict values from validation data
+
+This step we standardize the validation data with the same process we
+standardize the training data. And then, using our model to predict
+result of validation data.
+
+```{r, cache = TRUE }
+normalized_validation_data <- predict(pre_obj_normalized, data_validation)
+prepared_data_validation <- normalized_validation_data
+
+prediction_validation_result <- predict(modFit_rf, prepared_data_validation, na.action = na.omit)
+
+```
+
+## 8. Using confusionMatrix function to check how good our prediction model works with our validation data.
+
+```{r, cache = TRUE }
+confusionMatrix( as.factor(prediction_validation_result), as.factor(normalized_validation_data$classe))
+```
+
+As we can see from confusion matrix of prediction's result of our
+validation data. Result shown as sensitivity, specificity, positive
+predictive value, negative predictive value of class A, B, C, D, E is
+quite good, the prediction model show a good result.
+
+## 9. Using training model to predict result of real data on the test set.
+
+```{r , cache = TRUE}
+data_test <- read.csv("https://d396qusza40orc.cloudfront.net/predmachlearn/pml-testing.csv", sep=",", na.strings=c("", "#DIV/0!", "NA"))
+
+# remove NA columns
+clean_na_cols2_test_set <- data_test[, apply(data_test, 2, function(x) !any(is.na(x)))]
+
+# remove columns which is related with time window and not planning to use in this model training process
+prepared_test_data <- subset(clean_na_cols2_test_set, select=-c( user_name, raw_timestamp_part_1, raw_timestamp_part_2, cvtd_timestamp, num_window, new_window, X, problem_id))
+
+# standardize test data
+normalized_test_data <- predict(pre_obj_normalized, prepared_test_data)
+
+# predict value from our training model
+prediction_test_result <- predict(modFit_rf, normalized_test_data)
+
+```
+
+## 10. Print out the result using our training model to predict test data.
+
+```{r , cache = TRUE}
+# print out the result of prediction
+prediction_test_result
+```
