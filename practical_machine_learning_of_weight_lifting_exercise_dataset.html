@@ -367,25 +367,27 @@ font-size: 0.5em;
 <h2>Introduction</h2>
 <p>This study is a course project which is a part of the <a href="https://www.coursera.org/learn/practical-machine-learning/">Practical
 Machine Learning course by Johns Hopkins University via Cousera</a>. The
-project aim for student to understanding basic of machine learning and
-be able to applied model which is appropriate to specify data. In this
-study we use Weight Lifting Exercise Dataset. Then, we will use machine
-learning algorithm to learn from data and make a decision how well each
-participant perform barbell lifts whether they perform it
-correctly/incorrectly</p>
+project aim for student to understanding basic of machine learning
+algorithm and be able to applied model which is appropriate to specify
+data. In this study we use Weight Lifting Exercise Dataset. Then, we
+will use machine learning algorithm to learn from data and make a
+decision how well each participant perform barbell lifts whether they
+perform it correctly/incorrectly</p>
 </div>
 <div id="dataset" class="section level2">
 <h2>1. Dataset</h2>
 <p>In this project, we use Weight Lifting Exercise datasets. Data is
 collected from accelerometers on the belts, forearm, arm and dumbell of
 6 participants. They were asked to perform barbell lifts correctly and
-incorrectly in 5 different ways.</p>
+incorrectly in 5 different ways. * Train data ( <a href="https://d396qusza40orc.cloudfront.net/predmachlearn/pml-training.csv" class="uri">https://d396qusza40orc.cloudfront.net/predmachlearn/pml-training.csv</a>)
+* Test data (<a href="https://d396qusza40orc.cloudfront.net/predmachlearn/pml-testing.csv" class="uri">https://d396qusza40orc.cloudfront.net/predmachlearn/pml-testing.csv</a>)</p>
 </div>
 <div id="exploratory-data-analyses." class="section level2">
 <h2>2. Exploratory data analyses.</h2>
 <p>In this section, we try to understanding Weight Lifting Exercise
-dataset, specify data type for each variables. Load neccessary
-libraries</p>
+dataset, specify data type for each variables.</p>
+<div id="load-neccessary-r-libraries" class="section level3">
+<h3>Load neccessary R libraries</h3>
 <pre class="r"><code>library(caret)</code></pre>
 <pre><code>## Loading required package: ggplot2</code></pre>
 <pre><code>## Loading required package: lattice</code></pre>
@@ -398,14 +400,21 @@ libraries</p>
 <pre><code>## The following objects are masked from &#39;package:base&#39;:
 ## 
 ##     intersect, setdiff, setequal, union</code></pre>
-<p>Load dataset</p>
-<pre class="r"><code>data &lt;- read.csv(&quot;https://d396qusza40orc.cloudfront.net/predmachlearn/pml-training.csv&quot;)
-
-# check row/column amount from data
+</div>
+<div id="load-train-dataset" class="section level3">
+<h3>Load train dataset</h3>
+<pre class="r"><code>data &lt;- read.csv(&quot;https://d396qusza40orc.cloudfront.net/predmachlearn/pml-training.csv&quot;)</code></pre>
+</div>
+<div id="view-dimension-of-data" class="section level3">
+<h3>View dimension of data</h3>
+<pre class="r"><code># check row/column amount from data
 dim(data)</code></pre>
 <pre><code>## [1] 19622   160</code></pre>
 <p>From function dim(data), we can see that our data has 19,622 rows and
 160 columns</p>
+</div>
+<div id="view-first-6-rows-of-data-see-what-data-look-like." class="section level3">
+<h3>View first 6 rows of data, see what data look like.</h3>
 <pre class="r"><code># call head to preview first 6 rows of data
 head(data)</code></pre>
 <pre><code>##   X user_name raw_timestamp_part_1 raw_timestamp_part_2   cvtd_timestamp
@@ -674,6 +683,9 @@ head(data)</code></pre>
 ## 4              -16              658              469      A
 ## 5              -17              655              473      A
 ## 6               -9              660              478      A</code></pre>
+</div>
+<div id="view-summary-of-data-understand-data-from-each-column" class="section level3">
+<h3>View summary of data, understand data from each column</h3>
 <pre class="r"><code># call summary function to overview data in each column
 summary(data)</code></pre>
 <pre><code>##        X          user_name         raw_timestamp_part_1 raw_timestamp_part_2
@@ -1021,15 +1033,17 @@ summary(data)</code></pre>
 ##                    
 ## </code></pre>
 <p>From function summary(data), we can see that some columns in our data
-contain mostly NA’s value. For example, column max_roll_belt,
-max_pitch_belt, min_roll_belt, etc. After trying to understand data, it
-seem likes these columns are values that was calculate to use if we want
-learn data as time window. Data of these columns will be available when
-column “new_window” is set to “yes”. In these study these columns which
-mostly contains with NAs will be removed since there is small amount of
-rows that data will be available to use in learning process.</p>
+contain mostly NA’s value(19,622 rows of original data contain 19216 row
+of NA’s value). For example, column max_roll_belt, max_pitch_belt,
+min_roll_belt, avg_pitch_belt, stddev_pitch_belt, etc. After trying to
+understand data, it seem likes these columns are values that was
+calculate to use if we want learn data as time frame window. Data of
+these columns will be available when column “new_window” is set to
+“yes”. In these study these columns which mostly contains with NAs will
+be removed since there is small amount of rows that data will be
+available to use in learning process.</p>
 <p>For columns that data is complete and it look good to use for
-training model, those are the data that are collected from sensor at
+training model, those are the data that are collected from sensors at
 belt, arm, dumbbell, forearm of participants. From the sensor at these
 positions value that are collect and important for our model training
 are:-</p>
@@ -1037,13 +1051,15 @@ are:-</p>
 <li>raw, pitch, yaw which are collected at belt, arm, dumbbell, forearm
 of participants</li>
 <li>gyro with value x, y, z which are collected at belt, arm, dumbbell,
-forearm of participants * accelerometer with value of x, y, z which are
-collected at belt, arm, dumbbell, forearm of participants</li>
+forearm of participants</li>
+<li>accelerometer with value of x, y, z which are collected at belt,
+arm, dumbbell, forearm of participants</li>
 <li>magnet value of x, y, z which are collected at belt, arm, dumbbell,
 forearm of participants</li>
 <li>total_accel which are collected at belt, arm, dumbbell, forearm of
 participants</li>
 </ul>
+</div>
 </div>
 <div id="cleaning-the-data" class="section level2">
 <h2>3. Cleaning the data</h2>
@@ -1051,9 +1067,9 @@ participants</li>
 contain NA value</p>
 <pre class="r"><code># remove columns that contain NA&#39;s value
 data_remove_na_columns &lt;- data[, apply(data, 2, function(x) !any(is.na(x)))]</code></pre>
-<p>From discussion above, as we planning not to use time window in our
-training model, some columns related to use for time window and time
-will be removed such as “num_window”, “new_window”,
+<p>From discussion above, as we planning not to use time frame window in
+our training model, some columns related to use for time window and time
+will also be removed such as “num_window”, “new_window”,
 “raw_timestamp_part1”, “raw_timestamp_part2”, cvd_timestamp, etc.</p>
 <pre class="r"><code># remove specify columns
 prepared_data &lt;- subset(data_remove_na_columns, select=-c( user_name, raw_timestamp_part_1, raw_timestamp_part_2, cvtd_timestamp, num_window, new_window, X))</code></pre>
@@ -1091,7 +1107,7 @@ folds_indices &lt;- createFolds(y=normalized_train_data$classe, k=10, list=TRUE,
 method for training model using random forest algorithm.</h2>
 <p>For function and parameter used in training model are in the codes
 that are comment below. In stead of using a lot of computation time and
-memory each time we want to re-render html report. Our model which is
+memory each time we want to re-render html report. Our model which was
 trained are collected in file(“modFit_rf.rds”). Each time we want to
 load our training model we can load the model by function
 readRDS(“modFit_rf.rds”)</p>
@@ -1099,61 +1115,66 @@ readRDS(“modFit_rf.rds”)</p>
 #train_control &lt;- trainControl(
 #  method = &quot;cv&quot;,          # Cross-validation
 #  index = folds_indices,  # Use the predefined folds
-#  savePredictions = FALSE  # Optional: saves #predictions for each fold
+#  savePredictions = TRUE  # Optional: saves #predictions for each fold
 #)
 
-#modFit_rf &lt;- train(classe~., method=&quot;rf&quot;, data=normalized_train_data,  verbose=F, trControl = train_control, na.action = na.omit)  
+#modFit_rf &lt;- train(classe~., method=&quot;rf&quot;, data=normalized_train_data,  verbose=T, trControl = train_control, na.action = na.omit, importance=T)  
 
+# save our trained model into file &quot;modFit_rf.rds&quot;
 #saveRDS(modFit_rf, &quot;modFit_rf.rds&quot;)
 
+# load our trained model into objecj
 modFit_rf &lt;- readRDS(&quot;modFit_rf.rds&quot;)</code></pre>
 </div>
-<div id="use-training-model-to-predict-values-from-validation-data" class="section level2">
-<h2>7. Use training model to predict values from validation data</h2>
+<div id="use-trained-model-to-predict-values-from-validation-data" class="section level2">
+<h2>7. Use trained model to predict values from validation data</h2>
 <p>This step we standardize the validation data with the same process we
 standardize the training data. And then, using our model to predict
 result of validation data.</p>
-<pre class="r"><code>normalized_validation_data &lt;- predict(pre_obj_normalized, data_validation)
+<pre class="r"><code># standardize validation data
+normalized_validation_data &lt;- predict(pre_obj_normalized, data_validation)
 prepared_data_validation &lt;- normalized_validation_data
 
+# use our trained model to classify with validation data
 prediction_validation_result &lt;- predict(modFit_rf, prepared_data_validation, na.action = na.omit)</code></pre>
 </div>
 <div id="using-confusionmatrix-function-to-check-how-good-our-prediction-model-works-with-our-validation-data." class="section level2">
 <h2>8. Using confusionMatrix function to check how good our prediction
 model works with our validation data.</h2>
-<pre class="r"><code>confusionMatrix( as.factor(prediction_validation_result), as.factor(normalized_validation_data$classe))</code></pre>
+<pre class="r"><code># use confusionMatrix function to compare prediction result of data labeled in validation data
+confusionMatrix( as.factor(prediction_validation_result), as.factor(normalized_validation_data$classe))</code></pre>
 <pre><code>## Confusion Matrix and Statistics
 ## 
 ##           Reference
 ## Prediction    A    B    C    D    E
-##          A 2232    6    0    0    0
-##          B    0 1511   55    0    0
-##          C    0    1 1311    4    1
-##          D    0    0    2 1280    4
-##          E    0    0    0    2 1437
+##          A 2231    7    0    0    0
+##          B    0 1508    4    6    0
+##          C    1    0 1358   24    0
+##          D    0    0    1 1256    1
+##          E    0    3    5    0 1441
 ## 
 ## Overall Statistics
 ##                                          
-##                Accuracy : 0.9904         
-##                  95% CI : (0.988, 0.9925)
+##                Accuracy : 0.9934         
+##                  95% CI : (0.9913, 0.995)
 ##     No Information Rate : 0.2845         
 ##     P-Value [Acc &gt; NIR] : &lt; 2.2e-16      
 ##                                          
-##                   Kappa : 0.9879         
+##                   Kappa : 0.9916         
 ##                                          
 ##  Mcnemar&#39;s Test P-Value : NA             
 ## 
 ## Statistics by Class:
 ## 
 ##                      Class: A Class: B Class: C Class: D Class: E
-## Sensitivity            1.0000   0.9954   0.9583   0.9953   0.9965
-## Specificity            0.9989   0.9913   0.9991   0.9991   0.9997
-## Pos Pred Value         0.9973   0.9649   0.9954   0.9953   0.9986
-## Neg Pred Value         1.0000   0.9989   0.9913   0.9991   0.9992
+## Sensitivity            0.9996   0.9934   0.9927   0.9767   0.9993
+## Specificity            0.9988   0.9984   0.9961   0.9997   0.9988
+## Pos Pred Value         0.9969   0.9934   0.9819   0.9984   0.9945
+## Neg Pred Value         0.9998   0.9984   0.9985   0.9954   0.9998
 ## Prevalence             0.2845   0.1935   0.1744   0.1639   0.1838
-## Detection Rate         0.2845   0.1926   0.1671   0.1631   0.1832
-## Detection Prevalence   0.2852   0.1996   0.1679   0.1639   0.1834
-## Balanced Accuracy      0.9995   0.9933   0.9787   0.9972   0.9981</code></pre>
+## Detection Rate         0.2843   0.1922   0.1731   0.1601   0.1837
+## Detection Prevalence   0.2852   0.1935   0.1763   0.1603   0.1847
+## Balanced Accuracy      0.9992   0.9959   0.9944   0.9882   0.9990</code></pre>
 <p>As we can see from confusion matrix of prediction’s result of our
 validation data. Result shown as sensitivity, specificity, positive
 predictive value, negative predictive value of class A, B, C, D, E is
