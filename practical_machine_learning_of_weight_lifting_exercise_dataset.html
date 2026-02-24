@@ -1106,11 +1106,14 @@ folds_indices &lt;- createFolds(y=normalized_train_data$classe, k=10, list=TRUE,
 “trControl” to specify using dataset with 10 folds cross validation and
 method for training model using random forest algorithm.</h2>
 <p>For function and parameter used in training model are in the codes
-that are comment below. In stead of using a lot of computation time and
-memory each time we want to re-render html report. Our model which was
-trained are collected in file(“modFit_rf.rds”). Each time we want to
-load our training model we can load the model by function
-readRDS(“modFit_rf.rds”)</p>
+that are comment below. As my computer always have problem with too much
+memory usage if I run model training code inside .Rmd file and generate
+html report. Instead of using a lot of computation time and memory each
+time I want to re-render html report, I run model training part in
+seperate .R file(without html report generated) and save trainned model
+object in .rds format. Our model which was trained are collected in
+file(“modFit_rf.rds”). Each time I want to load our training model I can
+load the model by function readRDS(“modFit_rf.rds”).</p>
 <pre class="r"><code># Define training control
 #train_control &lt;- trainControl(
 #  method = &quot;cv&quot;,          # Cross-validation
@@ -1142,47 +1145,34 @@ prediction_validation_result &lt;- predict(modFit_rf, prepared_data_validation, 
 <h2>8. Using confusionMatrix function to check how good our prediction
 model works with our validation data.</h2>
 <pre class="r"><code># use confusionMatrix function to compare prediction result of data labeled in validation data
-confusionMatrix( as.factor(prediction_validation_result), as.factor(normalized_validation_data$classe))</code></pre>
-<pre><code>## Confusion Matrix and Statistics
-## 
-##           Reference
-## Prediction    A    B    C    D    E
-##          A 2231    7    0    0    0
-##          B    0 1508    4    6    0
-##          C    1    0 1358   24    0
-##          D    0    0    1 1256    1
-##          E    0    3    5    0 1441
-## 
-## Overall Statistics
-##                                          
-##                Accuracy : 0.9934         
-##                  95% CI : (0.9913, 0.995)
-##     No Information Rate : 0.2845         
-##     P-Value [Acc &gt; NIR] : &lt; 2.2e-16      
-##                                          
-##                   Kappa : 0.9916         
-##                                          
-##  Mcnemar&#39;s Test P-Value : NA             
-## 
-## Statistics by Class:
-## 
-##                      Class: A Class: B Class: C Class: D Class: E
-## Sensitivity            0.9996   0.9934   0.9927   0.9767   0.9993
-## Specificity            0.9988   0.9984   0.9961   0.9997   0.9988
-## Pos Pred Value         0.9969   0.9934   0.9819   0.9984   0.9945
-## Neg Pred Value         0.9998   0.9984   0.9985   0.9954   0.9998
-## Prevalence             0.2845   0.1935   0.1744   0.1639   0.1838
-## Detection Rate         0.2843   0.1922   0.1731   0.1601   0.1837
-## Detection Prevalence   0.2852   0.1935   0.1763   0.1603   0.1847
-## Balanced Accuracy      0.9992   0.9959   0.9944   0.9882   0.9990</code></pre>
+validation_confusion_matrix &lt;- confusionMatrix( as.factor(prediction_validation_result), as.factor(normalized_validation_data$classe))</code></pre>
 <p>As we can see from confusion matrix of prediction’s result of our
 validation data. Result shown as sensitivity, specificity, positive
 predictive value, negative predictive value of class A, B, C, D, E is
 quite good, the prediction model show a good result.</p>
 </div>
-<div id="using-training-model-to-predict-result-of-real-data-on-the-test-set." class="section level2">
-<h2>9. Using training model to predict result of real data on the test
-set.</h2>
+<div id="calculate-out-of-sample-error-rate" class="section level2">
+<h2>9. Calculate out-of-sample error rate</h2>
+<p>In building classification model, sometimes our trained model might
+be too fit to only training data. When use the the trained model on the
+other chunk of data that are not include in train data. The model might
+not perform as good as it work on training data. After use our built
+classification model on validation data, we perform out-of-sample error
+rate to see how our built model work on the validation data.</p>
+<p>(out-of-sample error rate) = 1 - (overall accuracy)</p>
+<pre class="r"><code># get overall accuracy from confusion matrix
+overall_accuracy &lt;-  validation_confusion_matrix$overall[&quot;Accuracy&quot;
+]
+
+# calculate out of sample error
+out_of_sample_error &lt;- 1- overall_accuracy
+out_of_sample_error</code></pre>
+<pre><code>##    Accuracy 
+## 0.006627581</code></pre>
+<p>From the calculation the out-of-sample error rate is 0.006627. The
+number show that the out-of-sample error rate is quite small. The model
+which are trained also work well with our validation data. ## 10. Using
+training model to predict result of real data on the test set.</p>
 <pre class="r"><code>data_test &lt;- read.csv(&quot;https://d396qusza40orc.cloudfront.net/predmachlearn/pml-testing.csv&quot;, sep=&quot;,&quot;, na.strings=c(&quot;&quot;, &quot;#DIV/0!&quot;, &quot;NA&quot;))
 
 # remove NA columns
@@ -1198,7 +1188,7 @@ normalized_test_data &lt;- predict(pre_obj_normalized, prepared_test_data)
 prediction_test_result &lt;- predict(modFit_rf, normalized_test_data)</code></pre>
 </div>
 <div id="print-out-the-result-using-our-training-model-to-predict-test-data." class="section level2">
-<h2>10. Print out the result using our training model to predict test
+<h2>11. Print out the result using our training model to predict test
 data.</h2>
 <pre class="r"><code># print out the result of prediction
 prediction_test_result</code></pre>
