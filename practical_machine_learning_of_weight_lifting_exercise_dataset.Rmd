@@ -26,7 +26,7 @@ knitr::opts_chunk$set(echo = TRUE, fig.pos="H")
 This study is a course project which is a part of the [Practical Machine
 Learning course by Johns Hopkins University via
 Cousera](https://www.coursera.org/learn/practical-machine-learning/).
-The project aim for student to understanding basic of machine learning
+The project aim for student to understanding basic of machine learning algorithm
 and be able to applied model which is appropriate to specify data. In
 this study we use Weight Lifting Exercise Dataset. Then, we will use
 machine learning algorithm to learn from data and make a decision how
@@ -39,76 +39,76 @@ In this project, we use Weight Lifting Exercise datasets. Data is
 collected from accelerometers on the belts, forearm, arm and dumbell of
 6 participants. They were asked to perform barbell lifts correctly and
 incorrectly in 5 different ways.
+* Train data ( https://d396qusza40orc.cloudfront.net/predmachlearn/pml-training.csv)
+* Test data (https://d396qusza40orc.cloudfront.net/predmachlearn/pml-testing.csv)
 
 ## 2. Exploratory data analyses.
 
 In this section, we try to understanding Weight Lifting Exercise
-dataset, specify data type for each variables. Load neccessary libraries
+dataset, specify data type for each variables.
 
+### Load neccessary R libraries
 ```{r echo=TRUE, results='hide'}
 library(caret)
 library(dplyr)
 ```
 
-Load dataset
-
+### Load train dataset
 ```{r, cache = TRUE }
 data <- read.csv("https://d396qusza40orc.cloudfront.net/predmachlearn/pml-training.csv")
+```
 
+### View dimension of data
+```{r, cache = TRUE }
 # check row/column amount from data
 dim(data)
 ```
-
 From function dim(data), we can see that our data has 19,622 rows and
 160 columns
 
+### View first 6 rows of data, see what data look like.
 ```{r, cache = TRUE }
 # call head to preview first 6 rows of data
 head(data)
 ```
 
+### View summary of data, understand data from each column
 ```{r, cache = TRUE }
 # call summary function to overview data in each column
 summary(data)
 ```
-
 From function summary(data), we can see that some columns in our data
-contain mostly NA's value. For example, column max_roll_belt,
-max_pitch_belt, min_roll_belt, etc. After trying to understand data, it
+contain mostly NA's value(19,622 rows of original data contain 19216 row of NA's value). For example, column max_roll_belt,
+max_pitch_belt, min_roll_belt, avg_pitch_belt, stddev_pitch_belt, etc. After trying to understand data, it
 seem likes these columns are values that was calculate to use if we want
-learn data as time window. Data of these columns will be available when
+learn data as time frame window. Data of these columns will be available when
 column "new_window" is set to "yes". In these study these columns which
 mostly contains with NAs will be removed since there is small amount of
 rows that data will be available to use in learning process.
 
 For columns that data is complete and it look good to use for training
-model, those are the data that are collected from sensor at belt, arm,
+model, those are the data that are collected from sensors at belt, arm,
 dumbbell, forearm of participants. From the sensor at these positions
 value that are collect and important for our model training are:-
 
--   raw, pitch, yaw which are collected at belt, arm, dumbbell, forearm
-    of participants
--   gyro with value x, y, z which are collected at belt, arm, dumbbell,
-    forearm of participants \* accelerometer with value of x, y, z which
-    are collected at belt, arm, dumbbell, forearm of participants
--   magnet value of x, y, z which are collected at belt, arm, dumbbell,
-    forearm of participants
--   total_accel which are collected at belt, arm, dumbbell, forearm of
-    participants
+* raw, pitch, yaw which are collected at belt, arm, dumbbell, forearm of participants
+* gyro with value x, y, z which are collected at belt, arm, dumbbell, forearm of participants
+*  accelerometer with value of x, y, z which are collected at belt, arm, dumbbell, forearm of participants
+* magnet value of x, y, z which are collected at belt, arm, dumbbell, forearm of participants
+* total_accel which are collected at belt, arm, dumbbell, forearm of participants
 
 ## 3. Cleaning the data
 
 From the information described above, we will removed columns that
 contain NA value
-
 ```{r, cache = TRUE }
 # remove columns that contain NA's value
 data_remove_na_columns <- data[, apply(data, 2, function(x) !any(is.na(x)))]
 ```
 
-From discussion above, as we planning not to use time window in our
+From discussion above, as we planning not to use time frame window in our
 training model, some columns related to use for time window and time
-will be removed such as "num_window", "new_window",
+will also be removed such as "num_window", "new_window",
 "raw_timestamp_part1", "raw_timestamp_part2", cvd_timestamp, etc.
 
 ```{r, cache = TRUE }
@@ -127,8 +127,8 @@ prepared_data <- prepared_data %>% mutate(classe=as.factor(classe))
 
 In preprocessing data, we partition data into 2 groups:-
 
--   training(for training model).
--   validation set(for validate model).
+* training(for training model).
+* validation set(for validate model).
 
 ```{r, cache = TRUE }
 # partition data into training(60%)/validation set(40%)
@@ -157,11 +157,9 @@ folds_indices <- createFolds(y=normalized_train_data$classe, k=10, list=TRUE, re
 ## 6. Training model with train function with modifying parameter "trControl" to specify using dataset with 10 folds cross validation and method for training model using random forest algorithm.
 
 For function and parameter used in training model are in the codes that
-are comment below. In stead of using a lot of computation time and
-memory each time we want to re-render html report. Our model which is
-trained are collected in file("modFit_rf.rds"). Each time we want to
-load our training model we can load the model by function
-readRDS("modFit_rf.rds")
+are comment below. As my computer always have problem with too much memory usage if I run model training code inside .Rmd file and generate html report. Instead of using a lot of computation time and
+memory each time I want to re-render html report, I run model training part in seperate .R file(without html report generated) and save trainned model object in .rds format. Our model which was
+trained are collected in file("modFit_rf.rds"). Each time I want to load our training model I can load the model by function readRDS("modFit_rf.rds"). 
 
 ```{r, cache=TRUE }
 
@@ -169,27 +167,31 @@ readRDS("modFit_rf.rds")
 #train_control <- trainControl(
 #  method = "cv",          # Cross-validation
 #  index = folds_indices,  # Use the predefined folds
-#  savePredictions = FALSE  # Optional: saves #predictions for each fold
+#  savePredictions = TRUE  # Optional: saves #predictions for each fold
 #)
 
-#modFit_rf <- train(classe~., method="rf", data=normalized_train_data,  verbose=F, trControl = train_control, na.action = na.omit)  
+#modFit_rf <- train(classe~., method="rf", data=normalized_train_data,  verbose=T, trControl = train_control, na.action = na.omit, importance=T)  
 
+# save our trained model into file "modFit_rf.rds"
 #saveRDS(modFit_rf, "modFit_rf.rds")
 
+# load our trained model into objecj
 modFit_rf <- readRDS("modFit_rf.rds")
 
 ```
 
-## 7. Use training model to predict values from validation data
+## 7. Use trained model to predict values from validation data
 
 This step we standardize the validation data with the same process we
 standardize the training data. And then, using our model to predict
 result of validation data.
 
 ```{r, cache = TRUE }
+# standardize validation data
 normalized_validation_data <- predict(pre_obj_normalized, data_validation)
 prepared_data_validation <- normalized_validation_data
 
+# use our trained model to classify with validation data
 prediction_validation_result <- predict(modFit_rf, prepared_data_validation, na.action = na.omit)
 
 ```
@@ -197,7 +199,8 @@ prediction_validation_result <- predict(modFit_rf, prepared_data_validation, na.
 ## 8. Using confusionMatrix function to check how good our prediction model works with our validation data.
 
 ```{r, cache = TRUE }
-confusionMatrix( as.factor(prediction_validation_result), as.factor(normalized_validation_data$classe))
+# use confusionMatrix function to compare prediction result of data labeled in validation data
+validation_confusion_matrix <- confusionMatrix( as.factor(prediction_validation_result), as.factor(normalized_validation_data$classe))
 ```
 
 As we can see from confusion matrix of prediction's result of our
@@ -205,7 +208,21 @@ validation data. Result shown as sensitivity, specificity, positive
 predictive value, negative predictive value of class A, B, C, D, E is
 quite good, the prediction model show a good result.
 
-## 9. Using training model to predict result of real data on the test set.
+## 9. Calculate out-of-sample error rate
+In building classification model, sometimes our trained model might be too fit to only training data. When use the the trained model on the other chunk of data that are not include in train data. The model might not perform as good as it work on training data. After use our built classification model on validation data, we perform out-of-sample error rate to see how our built model work on the validation data.
+
+(out-of-sample error rate) = 1 - (overall accuracy)
+```{r , cache = TRUE}
+# get overall accuracy from confusion matrix
+overall_accuracy <-  validation_confusion_matrix$overall["Accuracy"
+]
+
+# calculate out of sample error
+out_of_sample_error <- 1- overall_accuracy
+out_of_sample_error
+```
+From the calculation the out-of-sample error rate is 0.006627. The number show that the out-of-sample error rate is quite small. The model which are trained also work well with our validation data.
+## 10. Using training model to predict result of real data on the test set.
 
 ```{r , cache = TRUE}
 data_test <- read.csv("https://d396qusza40orc.cloudfront.net/predmachlearn/pml-testing.csv", sep=",", na.strings=c("", "#DIV/0!", "NA"))
@@ -224,7 +241,7 @@ prediction_test_result <- predict(modFit_rf, normalized_test_data)
 
 ```
 
-## 10. Print out the result using our training model to predict test data.
+## 11. Print out the result using our training model to predict test data.
 
 ```{r , cache = TRUE}
 # print out the result of prediction
